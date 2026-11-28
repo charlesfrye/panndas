@@ -38,6 +38,11 @@ class TestPointwise(TestFunctional):
     def test_softplus(self):
         self.assert_allclose(F.softplus(self.df), tF.softplus(self.t), rtol=2e-3)
         self.assert_allclose(F.softplus(self.s), tF.softplus(self.t_flat), rtol=2e-3)
+        self.assert_allclose(
+            F.softplus(self.df, beta=2.0, threshold=10.0),
+            tF.softplus(self.t, beta=2.0, threshold=10.0),
+            rtol=2e-3,
+        )
 
     def test_mish(self):
         self.assert_allclose(F.mish(self.df), tF.mish(self.t), rtol=2e-3)
@@ -51,4 +56,30 @@ class TestPointwise(TestFunctional):
         self.assert_allclose(F.softmax(self.df), tF.softmax(self.t, dim=0), rtol=1e-6)
         self.assert_allclose(
             F.softmax(self.s), tF.softmax(self.t_flat, dim=0), rtol=1e-6
+        )
+
+
+class TestLoss(TestFunctional):
+    """Tests loss functions on DataFrames and Series."""
+
+    def test_mse_loss(self):
+        target_df = self.df + 1.5
+        target_t = torch.Tensor(target_df.to_numpy())
+        np.testing.assert_allclose(
+            F.mse_loss(self.df, target_df), tF.mse_loss(self.t, target_t).item()
+        )
+        np.testing.assert_allclose(
+            F.mse_loss(self.s, self.s + 1.5),
+            tF.mse_loss(self.t_flat, self.t_flat + 1.5).item(),
+        )
+
+    def test_l1_loss(self):
+        target_df = self.df + 1.5
+        target_t = torch.Tensor(target_df.to_numpy())
+        np.testing.assert_allclose(
+            F.l1_loss(self.df, target_df), tF.l1_loss(self.t, target_t).item()
+        )
+        np.testing.assert_allclose(
+            F.l1_loss(self.s, self.s + 1.5),
+            tF.l1_loss(self.t_flat, self.t_flat + 1.5).item(),
         )
