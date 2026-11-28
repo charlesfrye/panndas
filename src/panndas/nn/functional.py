@@ -7,6 +7,8 @@ import pandas as pd
 def _pointwise_map(p, f):
     if isinstance(p, pd.Series):
         return p.apply(f)
+    elif hasattr(p, "map"):
+        return p.map(f)
     else:
         return p.applymap(f)
 
@@ -28,7 +30,7 @@ def _relu(x):
 
 
 def softplus(p, beta=1.0, threshold=20.0):
-    return _pointwise_map(p, _softplus)
+    return _pointwise_map(p, lambda x: _softplus(x, beta=beta, threshold=threshold))
 
 
 def _softplus(x, beta=1.0, threshold=20.0):
@@ -76,12 +78,12 @@ def entropy(*args, **kwargs):
 
 def squared_difference(pX, pY):
     """Computes the squared differences between pX and pY."""
-    return _pointwise_map(pX - pY)(lambda r: r**2)
+    return _pointwise_map(pX - pY, lambda r: r**2)
 
 
 def absolute_difference(pX, pY):
     """Computes the absolute differences between pX and pY."""
-    return _pointwise_map(pX - pY)(lambda r: abs(r))
+    return _pointwise_map(pX - pY, lambda r: abs(r))
 
 
 def mse_loss(input, target):
